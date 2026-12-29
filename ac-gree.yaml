@@ -67,6 +67,7 @@ climate:
     name: AC Kamar
     model: yac1fb9
     dred: true
+    sensor: ha_suhu_kamar
 
 switch:
   - platform: template
@@ -131,6 +132,10 @@ button:
       - lambda: id(ac_gree).send_auto_clean();
 
 sensor:
+  - platform: homeassistant
+    id: ha_suhu_kamar
+    entity_id: sensor.zhimi_rmb1_a11e_temperature
+    name: "Suhu Kamar (HA)"
   - platform: internal_temperature
     name: "Suhu Chip"
     update_interval: 60s
