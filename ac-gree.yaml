@@ -1,6 +1,12 @@
+external_components:
+  - source:
+      type: local
+      path: components
+    components: [gree]
+
 substitutions:
   name: ac-gree
-  friendly_name: Gree AC
+  friendly_name: AC Gree
 
 esphome:
   name: ${name}
@@ -29,10 +35,9 @@ wifi:
   fast_connect: true
   min_auth_mode: WPA2
   power_save_mode: none
-  # ESP32-C3 Super Mini: 20dB/defaults cause "Auth Expired" loops on some APs.
   output_power: 10dB
   ap:
-    ssid: Gree-AC-Fallback
+    ssid: AC-Gree-Fallback
     password: !secret ap_password
 
 captive_portal:
@@ -40,19 +45,12 @@ captive_portal:
 web_server:
   port: 80
 
-# Forked gree component: adds Eco (SE) / Away (DRED d2) / Boost (DRED d3)
-# presets to the climate entity. Pulled straight from this repository.
-external_components:
-  - source: github://Rian23-R4/esphome-gree
-    components: [gree]
-    refresh: 0s
-
-# IR LED on GPIO4, driven through 2N2222A (base resistor ~220 ohm).
+# IR LED (transmitter) -> driver 2N2222A + resistor 33 ohm, LED 940nm
 remote_transmitter:
   pin: GPIO4
   carrier_duty_percent: 50%
 
-# TL1838 demodulator on GPIO5 — captures any remote frame (log: remote.pronto).
+# TL1838 receiver -> untuk merekam kode remote asli (sleep/turbo)
 remote_receiver:
   pin:
     number: GPIO5
@@ -65,11 +63,11 @@ remote_receiver:
 
 climate:
   - platform: gree
-    name: Gree AC
-    model: yac1fb9   # try yaw1f if modes misbehave
-    dred: true       # Eco = SE, Away = DRED d2 (50%), Boost = DRED d3 (75%)
+    name: AC Kamar
+    model: yac1fb9
+    dred: true
 
 sensor:
   - platform: internal_temperature
-    name: Chip Temperature
+    name: "Suhu Chip"
     update_interval: 60s
