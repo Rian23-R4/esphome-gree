@@ -114,6 +114,10 @@ class GreeClimate final : public climate_ir::ClimateIR {
   bool get_ifeel() const { return this->ifeel_; }
   void set_ifeel(bool ifeel);
   bool get_light() const { return (this->mode_bits_ & GREE_MODE_BIT_LIGHT) != 0; }
+  // Vertical vane position (YAW1F 10 positions: 0 last, 1 auto, 2..7, 9, 11).
+  void set_vane(uint8_t vane) { this->vane_ = vane; }
+  uint8_t get_vane() const { return this->vane_; }
+  void send_state() { this->transmit_state(); }
   void set_light(bool light) { this->set_mode_bit(GREE_MODE_BIT_LIGHT, light); }
   // Auto Clean: unit must be OFF; sends the OFF state frame then the C frame
   // 00 08 00 a0 00 00 00 20 (MODE+FAN held 5 s on the remote).
@@ -147,6 +151,7 @@ class GreeClimate final : public climate_ir::ClimateIR {
   uint8_t mode_bits_{GREE_MODE_BIT_LIGHT};  // The display light is on until a switch says otherwise
 
   bool sleep_{false};
+  uint8_t vane_{0};
   bool ifeel_{false};
   bool dred_support_{false};
   uint8_t dred_level_{GREE_DRED_OFF};

@@ -310,6 +310,16 @@ void GreeClimate::transmit_state() {
     }
   }
 
+  if (model == GREE_YAC1FB9 && this->vane_ != 0) {
+    // YAW1F vane: b4 low nibble; SwingAuto (b0 bit 6) on for auto-positions 1/7/9/11.
+    remote_state[4] = (remote_state[4] & 0xF0) | (this->vane_ & 0x0F);
+    if (this->vane_ == 1 || this->vane_ == 7 || this->vane_ == 9 || this->vane_ == 11) {
+      remote_state[0] |= (1 << 6);
+    } else {
+      remote_state[0] &= ~(1 << 6);
+    }
+  }
+
   if (this->sleep_) {
     remote_state[0] |= GREE_PRESET_SLEEP_BIT;
   }
