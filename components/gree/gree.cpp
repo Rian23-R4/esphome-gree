@@ -285,7 +285,12 @@ void GreeClimate::transmit_state() {
     if (this->vertical_swing_() == GREE_VDIR_SWING) {
       remote_state[0] |= (1 << 6);  // Enable swing by setting bit 6
     } else if (this->vertical_swing_() != GREE_VDIR_AUTO) {
-      remote_state[5] = this->vertical_swing_();
+      if (model == GREE_YAC1FB9) {
+        // YAW1F remote carries the manual vane in b4 low nibble; b5 bit 2 is I Feel.
+        remote_state[4] |= this->vertical_swing_();
+      } else {
+        remote_state[5] = this->vertical_swing_();
+      }
     }
   }
 
