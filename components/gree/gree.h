@@ -108,6 +108,16 @@ class GreeClimate final : public climate_ir::ClimateIR {
 
   void set_model(Model model);
   void set_mode_bit(uint8_t bit_mask, bool enabled);
+  // Extra YAW1F remote functions (see PROTOCOL.md / vault capture 29 Des 2026).
+  bool get_sleep() const { return this->sleep_; }
+  void set_sleep(bool sleep);
+  bool get_ifeel() const { return this->ifeel_; }
+  void set_ifeel(bool ifeel);
+  bool get_light() const { return (this->mode_bits_ & GREE_MODE_BIT_LIGHT) != 0; }
+  void set_light(bool light) { this->set_mode_bit(GREE_MODE_BIT_LIGHT, light); }
+  // Auto Clean: unit must be OFF; sends the OFF state frame then the C frame
+  // 00 08 00 a0 00 00 00 20 (MODE+FAN held 5 s on the remote).
+  void send_auto_clean();
   // Enables the Eco (SE) / Away (DRED d2) / Boost (DRED d3) presets.
   void set_dred_support(bool support);
 
@@ -136,6 +146,8 @@ class GreeClimate final : public climate_ir::ClimateIR {
   Model model_{};
   uint8_t mode_bits_{GREE_MODE_BIT_LIGHT};  // The display light is on until a switch says otherwise
 
+  bool sleep_{false};
+  bool ifeel_{false};
   bool dred_support_{false};
   uint8_t dred_level_{GREE_DRED_OFF};
 };

@@ -63,9 +63,42 @@ remote_receiver:
 
 climate:
   - platform: gree
+    id: ac_gree
     name: AC Kamar
     model: yac1fb9
     dred: true
+
+switch:
+  - platform: template
+    name: Sleep
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_OFF
+    turn_on_action:
+      - lambda: id(ac_gree).set_sleep(true);
+    turn_off_action:
+      - lambda: id(ac_gree).set_sleep(false);
+  - platform: template
+    name: I Feel
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_OFF
+    turn_on_action:
+      - lambda: id(ac_gree).set_ifeel(true);
+    turn_off_action:
+      - lambda: id(ac_gree).set_ifeel(false);
+  - platform: template
+    name: Light
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_ON
+    turn_on_action:
+      - lambda: id(ac_gree).set_light(true);
+    turn_off_action:
+      - lambda: id(ac_gree).set_light(false);
+
+button:
+  - platform: template
+    name: Auto Clean
+    on_press:
+      - lambda: id(ac_gree).send_auto_clean();
 
 sensor:
   - platform: internal_temperature

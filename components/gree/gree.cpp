@@ -5,6 +5,8 @@ namespace esphome::gree {
 
 static const char *const TAG = "gree.climate";
 
+static uint8_t gree_checksum_(const uint8_t state[GREE_STATE_FRAME_SIZE]);
+
 void GreeClimate::set_model(Model model) {
   if (model == GREE_YAN) {
     // YAN only has a vertical vane; the horizontal swing IR bytes are not defined for this model.
@@ -29,6 +31,29 @@ void GreeClimate::set_dred_support(bool support) {
     this->presets_.insert(climate::CLIMATE_PRESET_BOOST);
   }
   this->dred_support_ = support;
+}
+
+void GreeClimate::set_sleep(bool sleep) {
+  this->sleep_ = sleep;
+  this->transmit_state();
+}
+
+void GreeClimate::set_ifeel(bool ifeel) {
+  this->ifeel_ = ifeel;
+  this->transmit_state();
+}
+
+void GreeClimate::send_auto_clean() {
+  if (this->mode != climate::CLIMATE_MODE_OFF) {
+    ESP_LOGW(TAG, "Auto Clean needs the unit OFF; request ignored");
+    return;
+  }
+  this->transmit_state();
+  this->set_timeout("auto_clean", GREE_DRED_BURST_GAP, [this]() {
+    uint8_t c[GREE_STATE_FRAME_SIZE] = {0x00, 0x08, 0x00, 0xA0, 0x00, 0x00, 0x00, 0x00};
+    c[7] = gree_checksum_(c);
+    this->send_gree_frame_(c);
+  });
 }
 
 void GreeClimate::set_mode_bit(uint8_t bit_mask, bool enabled) {
@@ -104,6 +129,9 @@ static uint8_t gree_checksum_(const uint8_t state[GREE_STATE_FRAME_SIZE]) {
 
 void GreeClimate::send_gree_frame_(const uint8_t state[GREE_STATE_FRAME_SIZE]) {
   const Model model = this->model_;
+
+  ESP_LOGD(TAG, "Gree frame: %02X %02X %02X %02X %02X %02X %02X %02X", state[0], state[1], state[2], state[3],
+           state[4], state[5], state[6], state[7]);
 
   auto transmit = this->transmitter_->transmit();
   auto *data = transmit.get_data();
@@ -275,6 +303,13 @@ void GreeClimate::transmit_state() {
     if (this->preset_() == GREE_PRESET_SLEEP) {
       remote_state[0] |= GREE_PRESET_SLEEP_BIT;
     }
+  }
+
+  if (this->sleep_) {
+    remote_state[0] |= GREE_PRESET_SLEEP_BIT;
+  }
+  if (this->ifeel_) {
+    remote_state[5] |= 0x04;
   }
 
   // Calculate the checksum
